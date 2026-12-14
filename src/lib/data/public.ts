@@ -158,6 +158,17 @@ export async function getAdjacentProject(slug: string): Promise<Project | null> 
   return all[(i + 1) % all.length] ?? null;
 }
 
+/** Previous and next published projects (wrapping), for project-to-project navigation. */
+export async function getSiblingProjects(slug: string): Promise<{ prev: Project | null; next: Project | null }> {
+  "use cache";
+  cacheTag(TAGS.projects);
+  cacheLife("hours");
+  const all = await getPublishedProjects();
+  const i = all.findIndex((p) => p.slug === slug);
+  if (i < 0 || all.length < 2) return { prev: null, next: null };
+  return { prev: all[(i - 1 + all.length) % all.length] ?? null, next: all[(i + 1) % all.length] ?? null };
+}
+
 /** Up to `limit` other published projects, same category first. */
 export async function getRelatedProjects(slug: string, limit = 3): Promise<Project[]> {
   "use cache";

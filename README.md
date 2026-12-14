@@ -137,3 +137,23 @@ Replace anything from the admin (upload your own media, edit text, untick *Demo 
 ```sql
 delete from public.projects where is_demo;
 ```
+
+## 11. Cinematic 3D world
+
+The home and contact pages render a real-time three.js world behind the content
+(`src/lib/world/engine.ts`, shaders in `src/lib/world/shaders.ts`):
+
+| Station | Where | What |
+|---|---|---|
+| 01 Intro | Home hero | Lathe-turned lens with a 9-blade iris, coated glass, glowing core, orbit rings, particles, shadows |
+| 02 Creative Universe | Home "Expertise" | Helix of film frames the camera flies through |
+| 03 Project Universe | Home "Selected Work" | Ring of curved screens textured with each project's thumbnail (clickable) |
+| 04 Final Destination | Home finale + `/contact` | The lens again, projecting a light beam; particles converge |
+
+- Scroll drives the camera (`src/components/world/home-director.tsx`); every chapter maps to a slice of the journey.
+- The engine is code-split, pauses when hidden or covered by opaque sections, lowers its pixel ratio on slow GPUs,
+  disposes all GPU resources on unmount, and falls back to a CSS backdrop without WebGL.
+- Quality is "high" (bloom, film grade, shadows, more particles) on desktop and "low" on touch devices.
+- The intro plays once per browser session; `Skip intro`, Enter/Space or a scroll also enter.
+  It never plays with `prefers-reduced-motion`.
+- All content (projects, expertise, workflow, about images, showreel) still comes from Supabase via the admin.

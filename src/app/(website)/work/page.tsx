@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Reveal } from "@/components/animations/reveal";
-import { WorkGrid } from "@/components/portfolio/work-grid";
+import { TextReveal } from "@/components/animations/text-reveal";
+import { WorkIndex } from "@/components/portfolio/work-index";
 import { getCategories, getPublishedProjects, getSiteSettings } from "@/lib/data/public";
 import { shareImage, socialMetadata } from "@/lib/seo";
 
@@ -20,19 +20,16 @@ export default async function WorkPage() {
   const [projects, categories] = await Promise.all([getPublishedProjects(), getCategories()]);
   return (
     <>
-      <header className="container-cinema pb-14 pt-36 sm:pt-44 md:pb-16">
-        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="eyebrow mb-5">Portfolio</p>
-            <h1 className="h-page">Work</h1>
-          </div>
-          <p className="lead max-w-sm md:text-right">
-            Commercials, brand films, music videos, short films and documentaries — {projects.length}{" "}
-            {projects.length === 1 ? "project" : "projects"}.
-          </p>
-        </Reveal>
+      <header className="container-cinema pb-14 pt-36 sm:pt-44">
+        <p className="eyebrow mb-6">Portfolio — {String(projects.length).padStart(2, "0")} projects</p>
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <TextReveal as="h1" mode="chars" className="h-display">
+            Work
+          </TextReveal>
+          <p className="lead max-w-sm md:pb-4 md:text-right">Commercials, brand films, music videos, short films and documentaries. Hover a title to preview it.</p>
+        </div>
       </header>
-      <WorkGrid projects={projects} categories={categories} />
+      <WorkIndex projects={projects} categories={categories} />
     </>
   );
 }

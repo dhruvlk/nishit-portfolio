@@ -1,4 +1,5 @@
 import { SmoothScroll } from "@/components/layout/smooth-scroll";
+import { Cursor } from "@/components/motion/cursor";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getProfile, getSiteSettings, getSocialLinks } from "@/lib/data/public";
@@ -20,9 +21,12 @@ export default async function WebsiteLayout({ children }: { children: React.Reac
         email={profile.email}
         socials={socials}
       />
-      <main id="main">{children}</main>
+      <main id="main">
+        {children}
+      </main>
       <SiteFooter settings={settings} profile={profile} socials={socials} />
       <SmoothScroll />
+      <Cursor />
     </>
   );
 }

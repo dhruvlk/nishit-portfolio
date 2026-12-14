@@ -17,6 +17,7 @@ type Props = {
   delay?: number;
   stagger?: number;
   start?: string;
+  id?: string;
 };
 
 /**
@@ -34,6 +35,7 @@ export function TextReveal({
   delay = 0,
   stagger,
   start = "top 85%",
+  id,
 }: Props) {
   const ref = useRef<HTMLElement>(null);
 
@@ -81,7 +83,7 @@ export function TextReveal({
   );
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={ref} id={id} className={className}>
       {children}
     </Tag>
   );

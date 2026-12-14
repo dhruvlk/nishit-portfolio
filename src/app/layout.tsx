@@ -4,6 +4,7 @@ import { fontVariables } from "@/fonts";
 import { SEO } from "@/config/site";
 import { getSiteSettings } from "@/lib/data/public";
 import { shareImage, socialMetadata } from "@/lib/seo";
+import { introGateScript } from "@/components/world/intro-gate";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${fontVariables} antialiased`} suppressHydrationWarning>
       <body className="min-h-dvh">
         {/* Lets CSS hide pre-animation states only when JS will run them. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('js');${introGateScript}` }} />
         {children}
       </body>
     </html>

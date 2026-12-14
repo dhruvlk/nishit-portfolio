@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
-import { TextReveal } from "@/components/animations/text-reveal";
-import { ButtonLink } from "@/components/ui/button-link";
+import { useWorldState } from "@/lib/world/store";
+import { MagneticLink } from "@/components/motion/magnetic";
+import { Scramble } from "@/components/motion/scramble";
 import { canOptimizeImage } from "@/lib/utils/media";
 
 type Props = {
@@ -12,111 +13,101 @@ type Props = {
   label: string;
   heading: string;
   description: string;
-  videoUrl: string | null;
   posterUrl: string | null;
 };
 
-/** Data-saver visitors (and small screens that prefer reduced motion) get the poster only. */
-function useShouldLoadVideo(hasVideo: boolean) {
-  const [load, setLoad] = useState(false);
-  useEffect(() => {
-    if (!hasVideo) return;
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const saveData = nav.connection?.saveData === true;
-    const small = window.matchMedia("(max-width: 767px)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (saveData || (small && reduced)) return;
-    const id = requestAnimationFrame(() => setLoad(true));
-    return () => cancelAnimationFrame(id);
-  }, [hasVideo]);
-  return load;
-}
+const ROLES = ["Film", "Editing", "Production", "Story"];
 
-export function Hero({ name, label, heading, description, videoUrl, posterUrl }: Props) {
+/**
+ * Environment 01 — the lens. The 3D world sits behind this transparent section; the
+ * typography plays its entrance once the intro is done and drifts away as you scroll
+ * into the lens. Content is visible in the server HTML (animations only start on the client).
+ */
+export function Hero({ name, label, heading, description, posterUrl }: Props) {
   const root = useRef<HTMLElement>(null);
-  const loadVideo = useShouldLoadVideo(Boolean(videoUrl));
+  const introDone = useWorldState((s) => s.introDone);
+  const status = useWorldState((s) => s.status);
   const lines = heading.split(/\n+/).filter(Boolean);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        gsap
-          .timeline({ defaults: { ease: "expo.out" } })
-          .fromTo("[data-hero-media]", { scale: 1.08 }, { scale: 1, duration: 2.6 }, 0)
-          .fromTo("[data-hero-fade]", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.1 }, 0.55);
+        if (introDone) {
+          gsap
+            .timeline({ defaults: { ease: "expo.out" } })
+            .fromTo("[data-hero-char]", { yPercent: 110 }, { yPercent: 0, duration: 1.4, stagger: 0.022 }, 0.15)
+            .fromTo("[data-hero-fade]", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.09 }, 0.6)
+            .fromTo("[data-hero-rule]", { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: "expo.inOut" }, 0.4);
+        }
+        gsap.to("[data-hero-type]", {
+          yPercent: -18,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top top", end: "70% top", scrub: true },
+        });
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [introDone], revertOnUpdate: true },
   );
 
   return (
-    <section ref={root} aria-labelledby="hero-heading" className="relative flex h-[100svh] min-h-[600px] items-end overflow-hidden">
-      <div data-hero-media className="absolute inset-0 -z-10">
-        {posterUrl && (
-          <Image
-            src={posterUrl}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-            unoptimized={!canOptimizeImage(posterUrl)}
-          />
-        )}
-        {videoUrl && loadVideo && (
-          <video
-            className="absolute inset-0 size-full object-cover"
-            src={videoUrl}
-            poster={posterUrl ?? undefined}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-            tabIndex={-1}
-          />
-        )}
-        {!posterUrl && !videoUrl && <div className="absolute inset-0 bg-ink-2" />}
-      </div>
-      <div className="absolute inset-0 -z-10 bg-ink/50" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-linear-to-t from-ink via-ink/70 to-transparent" aria-hidden />
+    <section id="hero" ref={root} aria-labelledby="hero-heading" className="relative flex h-[100svh] min-h-[620px] items-end">
+      {status === "fallback" && posterUrl && (
+        <div className="absolute inset-0 -z-10">
+          <Image src={posterUrl} alt="" fill priority sizes="100vw" className="object-cover opacity-40" unoptimized={!canOptimizeImage(posterUrl)} />
+        </div>
+      )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-ink/90 via-ink/40 to-transparent" aria-hidden />
 
-      <div className="container-cinema pb-16 sm:pb-20 lg:pb-24">
-        <div data-hero-fade className="mb-8 space-y-2 text-xs uppercase tracking-[0.2em] sm:mb-10">
-          {name && <p className="text-paper">{name}</p>}
-          {label && <p className="text-paper/60">{label}</p>}
+      <div data-hero-type className="container-cinema relative pb-12 sm:pb-16">
+        <div data-hero-fade className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs uppercase tracking-[0.22em]">
+          {name && <span>{name}</span>}
+          <span aria-hidden className="h-px w-8 bg-gold" />
+          <span className="text-paper/60">{label}</span>
         </div>
 
-        <h1 id="hero-heading" aria-label={lines.join(" ")} className="h-hero">
+        <h1 id="hero-heading" aria-label={lines.join(" ")} className="h-display">
           {lines.map((line, i) => (
-            <TextReveal
-              key={i}
-              as="span"
-              mode="lines"
-              trigger="manual"
-              play
-              delay={0.2 + i * 0.12}
-              className={i % 2 === 1 ? "block text-paper/55" : "block"}
-            >
-              {line}
-            </TextReveal>
+            <span key={i} aria-hidden className={`block overflow-hidden pb-[0.06em] ${i % 2 ? "text-paper/45 sm:pl-[6vw]" : ""}`}>
+              {line.split(" ").map((word, w) => (
+                <span key={w} className="inline-block whitespace-nowrap">
+                  {Array.from(word).map((c, k) => (
+                    <span key={k} data-hero-char className="inline-block will-change-transform">
+                      {c}
+                    </span>
+                  ))}
+                  {"\u00a0"}
+                </span>
+              ))}
+            </span>
           ))}
         </h1>
 
-        <div className="mt-8 flex flex-col gap-10 sm:mt-10 md:flex-row md:items-end md:justify-between">
-          {description && (
-            <p data-hero-fade className="lead max-w-md !text-paper/70">
-              {description}
-            </p>
-          )}
-          <div data-hero-fade className="flex flex-wrap gap-3">
-            <ButtonLink href="/#work">Explore Selected Work</ButtonLink>
-            <ButtonLink href="/contact" variant="ghost">
+        <span data-hero-rule className="mt-10 block h-px w-full origin-left bg-line" aria-hidden />
+
+        <div className="mt-8 grid gap-8 md:grid-cols-12 md:items-end">
+          <p data-hero-fade className="lead max-w-md !text-paper/70 md:col-span-5">
+            {description}
+          </p>
+          <div data-hero-fade className="flex flex-wrap items-center gap-3 md:col-span-7 md:justify-end">
+            <MagneticLink href="/#universe">Explore Selected Work</MagneticLink>
+            <MagneticLink href="/contact" variant="ghost">
               Get In Touch
-            </ButtonLink>
+            </MagneticLink>
           </div>
+        </div>
+
+        <div data-hero-fade className="mt-10 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-mute">
+          <span className="flex items-center gap-3">
+            <span className="relative block h-8 w-px overflow-hidden bg-line">
+              <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollcue_2s_ease-in-out_infinite] bg-paper motion-reduce:animate-none" />
+            </span>
+            Scroll to enter the lens
+          </span>
+          <span className="hidden sm:inline">
+            <Scramble words={ROLES} className="text-paper/80" /> — Cinematic storytelling
+          </span>
         </div>
       </div>
     </section>

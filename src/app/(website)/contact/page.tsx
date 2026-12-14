@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/home/contact-section";
+import { WorldCanvas } from "@/components/world/world-canvas";
 import { getProfile, getSiteSettings, getSocialLinks } from "@/lib/data/public";
 import { shareImage, socialMetadata } from "@/lib/seo";
 
@@ -17,5 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const [profile, socials] = await Promise.all([getProfile(), getSocialLinks()]);
-  return <ContactSection profile={profile} socials={socials} />;
+  return (
+    <>
+      <WorldCanvas projects={[]} start={4} />
+      <ContactSection profile={profile} socials={socials} />
+    </>
+  );
 }

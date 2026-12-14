@@ -208,6 +208,50 @@ body {
   }
 }
 
+/* Custom cursor: hide the native one only while ours is on screen. */
+html.has-cursor.cursor-visible,
+html.has-cursor.cursor-visible a,
+html.has-cursor.cursor-visible button,
+html.has-cursor.cursor-visible [data-cursor] {
+  cursor: none;
+}
+html:not(.cursor-visible) .cursor-layer {
+  opacity: 0;
+}
+
+/* Intro: a black cover from first paint until the intro overlay takes over. */
+.intro-cover {
+  display: none;
+}
+html[data-intro="play"] .intro-cover {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: var(--color-ink);
+}
+
+/* Large display type for the cinematic sections. */
+@layer components {
+  .h-display {
+    font-size: clamp(3rem, 9.5vw, 10rem);
+    line-height: 0.92;
+    font-weight: 300;
+    letter-spacing: -0.055em;
+  }
+  .glass {
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--color-line);
+  }
+}
+
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
 /* Lenis smooth scroll (desktop only) */
 html.lenis,
 html.lenis body {

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { AboutSection } from "@/components/home/about-section";
-import { ContactCta } from "@/components/home/contact-cta";
-import { ExpertiseSection } from "@/components/home/expertise-section";
-import { FeaturedWorks } from "@/components/home/featured-works";
+import { CreativeUniverse } from "@/components/home/creative-universe";
+import { Finale } from "@/components/home/finale";
 import { Hero } from "@/components/home/hero";
+import { Journey } from "@/components/home/journey";
+import { Manifesto } from "@/components/home/manifesto";
+import { ProjectUniverse } from "@/components/home/project-universe";
 import { ShowreelSection } from "@/components/home/showreel-section";
-import {
-  getFeaturedProjects,
-  getProfile,
-  getShowreel,
-  getSiteSettings,
-  getSocialLinks,
-} from "@/lib/data/public";
+import { HomeDirector } from "@/components/world/home-director";
+import { IntroOverlay } from "@/components/world/intro-overlay";
+import { WorldCanvas } from "@/components/world/world-canvas";
+import { getFeaturedProjects, getProfile, getShowreel, getSiteSettings, getSocialLinks } from "@/lib/data/public";
 
 /** Title, description, Open Graph and Twitter come from the root layout; this pins the canonical. */
 export const metadata: Metadata = {
@@ -23,27 +22,31 @@ export default async function HomePage() {
     getSiteSettings(),
     getProfile(),
     getShowreel(),
-    getFeaturedProjects(4),
+    getFeaturedProjects(6),
     getSocialLinks(),
   ]);
-
   const showShowreel = showreel.is_enabled && showreel.video_source !== "none" && Boolean(showreel.video_url);
+  const worldProjects = featured.map((p) => ({ title: p.title, image: p.thumbnail_url }));
 
   return (
     <>
+      <WorldCanvas projects={worldProjects} />
+      <IntroOverlay name={profile.full_name || settings.site_name} label={settings.hero_label} />
+      <HomeDirector />
       <Hero
         name={profile.full_name}
         label={settings.hero_label}
         heading={settings.hero_heading}
         description={settings.hero_description}
-        videoUrl={settings.hero_video_url}
         posterUrl={settings.hero_poster_url}
       />
-      <FeaturedWorks projects={featured} />
+      <Manifesto tagline={profile.tagline || settings.footer_text} intro={profile.intro} />
+      <ProjectUniverse projects={featured} />
       <AboutSection profile={profile} />
-      <ExpertiseSection items={profile.expertise} limit={8} />
+      <Journey steps={profile.workflow} approach={profile.approach} />
+      <CreativeUniverse items={profile.expertise} />
       {showShowreel && <ShowreelSection showreel={showreel} />}
-      <ContactCta profile={profile} socials={socials} />
+      <Finale profile={profile} socials={socials} />
     </>
   );
 }

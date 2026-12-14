@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ProjectDetail } from "@/components/portfolio/project-detail";
 import { env } from "@/config/env";
 import { shareImage, socialMetadata } from "@/lib/seo";
-import { getProjectBySlug, getPublishedProjects, getRelatedProjects, getSiteSettings } from "@/lib/data/public";
+import { getProjectBySlug, getPublishedProjects, getSiblingProjects, getSiteSettings } from "@/lib/data/public";
 
 /** Cache Components requires at least one param; a placeholder resolves to 404. */
 const PLACEHOLDER = "__none__";
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 
 async function ProjectContent({ params }: { params: PageProps<"/work/[slug]">["params"] }) {
   const { slug } = await params;
-  const [project, related] = await Promise.all([getProjectBySlug(slug), getRelatedProjects(slug, 3)]);
+  const [project, siblings] = await Promise.all([getProjectBySlug(slug), getSiblingProjects(slug)]);
   if (!project) notFound();
 
   const jsonLd = {
@@ -62,16 +62,15 @@ async function ProjectContent({ params }: { params: PageProps<"/work/[slug]">["p
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <ProjectDetail project={project} related={related} />
+      <ProjectDetail project={project} prev={siblings.prev} next={siblings.next} />
     </>
   );
 }
 
 function ProjectSkeleton() {
   return (
-    <div className="container-cinema pb-24 pt-40" aria-busy="true" aria-label="Loading project">
-      <div className="h-16 w-2/3 animate-pulse bg-ink-2" />
-      <div className="mt-12 aspect-video w-full animate-pulse bg-ink-2" />
+    <div className="h-svh bg-ink-2" aria-busy="true" aria-label="Loading project">
+      <div className="container-cinema flex h-full items-end pb-20"><div className="h-24 w-2/3 animate-pulse bg-ink-3" /></div>
     </div>
   );
 }
